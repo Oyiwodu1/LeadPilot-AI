@@ -9,16 +9,18 @@ The first application milestone is a personal lead manager. It currently support
 - Saving business prospects with industry, location, website, public business contact, fit status, and research notes
 - Viewing, searching, and filtering saved leads
 - Editing and deleting lead records
+- A first business-discovery interface backed by the Google Places API (requires a server-side API key)
 - Exporting saved records to CSV
 - A responsive dashboard for desktop and mobile browsers
 
-**Important:** automated business discovery and AI-powered research are not implemented yet. The current version does not pretend that manually saved leads were discovered or verified automatically.
+**Current discovery status:** the Google Places search endpoint and browser interface are now in the codebase. Live searches are not ready until a Google Places API key is configured on the server and the application is tested. Search results are displayed for review and are not automatically copied into the saved-leads database. AI-powered website research and qualification are not implemented yet.
 
 ## Technology
 
 - Python and FastAPI for the backend/API
 - HTML, CSS, and JavaScript for the browser interface
 - SQLite for the initial local development database
+- Google Places API (New) for business discovery
 - Render configuration included for a later deployment step
 
 ## Run locally
@@ -36,6 +38,22 @@ The first application milestone is a personal lead manager. It currently support
 5. Open http://127.0.0.1:8000 in your browser.
 
 The API health check is available at `/api/health`.
+
+## Business discovery setup
+
+The discovery endpoint uses Google Places API (New) Text Search. Before enabling it:
+
+1. Create or select a Google Cloud project.
+2. Enable Places API (New) and configure billing.
+3. Create an API key restricted to the Places API and to the server environment where possible.
+4. Set the key as the `GOOGLE_MAPS_API_KEY` environment variable in the server configuration. Do not put the key in browser JavaScript or commit it to Git.
+5. Set appropriate Google Cloud quotas and budget alerts before testing live searches.
+
+The endpoint accepts a business type, location, and a result limit of up to 20. It requests only selected business fields. Search results are temporary and are not automatically stored as leads. Review Google's current Places policies, attribution requirements, and storage restrictions before adding any persistence or exporting provider-sourced data. A configured key and billing account may incur charges for searches.
+
+Example local environment variable (keep the actual value private):
+
+`GOOGLE_MAPS_API_KEY=your_key_here`
 
 ## Project structure
 
