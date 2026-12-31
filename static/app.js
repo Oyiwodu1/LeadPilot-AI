@@ -137,6 +137,58 @@ async function handleLeadAction(event) {
   }
 }
 
+function renderDiscoverResults(items) {
+  const target = $("discoverResults");
+  if (!items.length) {
+    target.innerHTML = '<p class="empty-cell">No businesses found for that search. Try a broader category or location.</p>';
+    return;
+  }
+  target.innerHTML = items.map((item) => `
+    <article class="discover-result">
+      <div class="discover-result-main">
+        <strong>${escapeHtml(item.name)}</strong>
+        <span>${escapeHtml(item.address || "Address not provided")}</span>
+        <small>${escapeHtml((item.types || []).slice(0, 3).join(" · ").replaceAll("_", " "))}</small>
+      </div>
+      <div class="discover-result-links">
+        ${item.website ? `<a href="${escapeHtml(item.website)}" target="_blank" rel="noopener noreferrer">Website ↗</a>` : "<span>No website listed</span>"}
+        ${item.maps_url ? `<a href="${escapeHtml(item.maps_url)}" target="_blank" rel="noopener noreferrer">Maps ↗</a>` : ""}
+      </div>
+    </article>`).join("");
+}
+
+async function discoverBusinesses(event) {
+  event.preventDefault();
+  const button = $("discoverButton");
+  const message = $("discoverMessage");
+  const results = $("discoverResults");
+  button.disabled = true;
+  button.textContent = "Searching…";
+  message.textContent = "Searching public business listings…";
+  results.innerHTML = "";
+  try {
+    const response = await fetch("/api/discover", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        business_type: $("discoverType").value.trim(),
+        location: $("discoverLocation").value.trim(),
+        max_results: Number($("discoverLimit").value)
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Business search failed.");
+    renderDiscoverResults(data.results || []);
+    message.textContent = `Found ${data.count} results for “${data.query}”.`;
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "⌕ Find businesses";
+  }
+}
+
+$("discoverForm").addEventListener("submit", discoverBusinesses);
 $("addLeadTop").addEventListener("click", () => openDialog());
 $("closeDialog").addEventListener("click", () => dialog.close());
 $("cancelDialog").addEventListener("click", () => dialog.close());
