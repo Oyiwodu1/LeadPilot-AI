@@ -1,52 +1,71 @@
-# LeadPilot AI
+# LeadPilot
 
-An AI-powered business lead generation and prospect research skill for Agensi.
+LeadPilot is an independent, mobile-friendly web application for researching, organising, and qualifying business prospects.
 
-## What it does
-LeadPilot AI is designed to help a user turn a product or service offer into a clear prospect profile, research potentially relevant businesses using tools genuinely available in Agensi, assess each result against the user's criteria, and organise findings into a source-backed lead list.
+## Current version
 
-It supports research and qualification. It does not claim that a business is actively buying, guarantee sales, or invent missing information.
+The first application milestone is a personal lead manager. It currently supports:
 
-## Intended workflow
-1. Define the user's offer and ideal prospect.
-2. Confirm which relevant Agensi tools are actually available.
-3. Plan searches by market segment, location, or category.
-4. Research businesses using permitted sources.
-5. Verify evidence, qualify prospects, and remove duplicates.
-6. Return an organised lead list with sources, gaps, and limitations.
-7. Suggest a sensible next step without contacting prospects unless explicitly authorised.
+- Saving business prospects with industry, location, website, public business contact, fit status, and research notes
+- Viewing, searching, and filtering saved leads
+- Editing and deleting lead records
+- Exporting saved records to CSV
+- A responsive dashboard for desktop and mobile browsers
 
-## Qualification
-- **Strong fit:** all stated must-have criteria are supported by sources.
-- **Possible fit:** relevant evidence exists, but important details remain unverified.
-- **Not a fit:** a disqualifier applies or a must-have criterion clearly fails.
+**Important:** automated business discovery and AI-powered research are not implemented yet. The current version does not pretend that manually saved leads were discovered or verified automatically.
 
-These labels describe fit against the user's criteria, not purchase intent.
+## Technology
 
-## Repository structure
+- Python and FastAPI for the backend/API
+- HTML, CSS, and JavaScript for the browser interface
+- SQLite for the initial local development database
+- Render configuration included for a later deployment step
+
+## Run locally
+
+1. Install Python 3.11 or newer.
+2. Create and activate a virtual environment.
+3. Install dependencies:
+
+   `pip install -r requirements.txt`
+
+4. Start the application:
+
+   `uvicorn app.main:app --reload`
+
+5. Open http://127.0.0.1:8000 in your browser.
+
+The API health check is available at `/api/health`.
+
+## Project structure
+
 ```
 LeadPilot-AI/
-├── SKILL.md
-├── README.md
-└── docs/
-    └── tool-mapping.md
+├── app/
+│   ├── __init__.py
+│   └── main.py
+├── static/
+│   ├── app.js
+│   ├── index.html
+│   └── style.css
+├── docs/
+├── requirements.txt
+├── render.yaml
+└── README.md
 ```
 
-## Development status
-**Skill draft — platform integration not yet verified.** The Agensi tool catalogue still needs to be inspected and the workflow tested. This repository does not claim that lead discovery, contact enrichment, verification, or export is available until each capability has been confirmed.
+## Roadmap
 
-See [docs/tool-mapping.md](docs/tool-mapping.md) to record exact tool names, inputs, outputs, prices, and test results.
+1. Finish and test the personal lead manager.
+2. Add a persistent production database before relying on hosted data.
+3. Add a real business-discovery/search provider and retain source links.
+4. Add evidence-based lead qualification and AI-assisted research.
+5. Add secure accounts and workspaces if the app is opened to other users.
 
-## Principles
-- Accuracy over volume
-- Source-backed business information
-- Clear distinction between evidence and inference
-- No fabricated contacts or buying intent
-- Transparent tool pricing and limitations
-- Respect for privacy, platform rules, and user permission
+## Data and privacy
 
-## Publication
-This is a development project. It is not evidence that the skill has been submitted, approved, or published on Agensi.
+The initial local version uses a SQLite database file. Do not put private personal information into lead records. Store only appropriate business contact details and research notes. Before public deployment, configure durable database storage, authentication, and production security.
 
-## Rights
-No open-source licence has been selected. Unless a licence is added, all rights are reserved by the project owner.
+## Project status
+
+Early development. This repository is the independent LeadPilot application, not an Agensi listing or approved Agensi integration.
