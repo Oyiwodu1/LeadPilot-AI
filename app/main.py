@@ -1,8 +1,10 @@
 from pathlib import Path
+import os
 import sqlite3
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Query
+import httpx
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -41,6 +43,68 @@ def initialise_database():
 
 
 initialise_database()
+
+
+class BusinessSearchRequest(BaseModel):
+    business_type: str = Field(min_length=2, max_length=100)
+    location: str = Field(default="Nigeria", min_length=2, max_length=120)
+    max_results: int = Field(default=10, ge=1, le=20)
+
+
+@app.post("/api/discover")
+async def discover_businesses(request: BusinessSearchRequest):
+    """Search Google Places without automatically saving returned place data."""
+    api_key = os.getenv("GOOGLE_MAPS_API_KEY")
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Business search is not configured yet. Add GOOGLE_MAPS_API_KEY to the server environment.",
+        )
+
+    query = f"{request.business_type.strip()} in {request.location.strip()}"
+    headers = {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": api_key,
+        "X-Goog-FieldMask": (
+            "places.id,places.displayName,places.formattedAddress,"
+            "places.websiteUri,places.googleMapsUri,places.types,"
+            "places.businessStatus"
+        ),
+    }
+    payload = {"textQuery": query, "pageSize": request.max_results}
+
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.post(
+                "https://places.googleapis.com/v1/places:searchText",
+                headers=headers,
+                json=payload,
+            )
+        if response.status_code == 400:
+            raise HTTPException(status_code=400, detail="Google Places rejected the search. Check the search terms and API configuration.")
+        if response.status_code == 403:
+            raise HTTPException(status_code=502, detail="Google Places access was denied. Check API enablement, key restrictions, and billing settings.")
+        if response.status_code == 429:
+            raise HTTPException(status_code=429, detail="The business search provider rate limit was reached. Please try again later.")
+        response.raise_for_status()
+        data = response.json()
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="Business search timed out. Please try again.")
+    except httpx.HTTPStatusError:
+        raise HTTPException(status_code=502, detail="The business search provider returned an error.")
+
+    results = []
+    for place in data.get("places", []):
+        results.append({
+            "place_id": place.get("id"),
+            "name": (place.get("displayName") or {}).get("text", "Unnamed business"),
+            "address": place.get("formattedAddress", ""),
+            "website": place.get("websiteUri", ""),
+            "maps_url": place.get("googleMapsUri", ""),
+            "types": place.get("types", []),
+            "business_status": place.get("businessStatus", "UNKNOWN"),
+        })
+    return {"query": query, "results": results, "count": len(results)}
 
 
 class LeadCreate(BaseModel):
