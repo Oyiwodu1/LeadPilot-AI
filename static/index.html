@@ -49,6 +49,19 @@
           <article class="stat-card"><span class="stat-label">NEEDS REVIEW</span><strong id="reviewCount">0</strong><span class="stat-foot">Still to qualify</span></article>
         </div>
 
+        <section class="discover-section" id="discover">
+          <div class="section-heading"><div><h2>Discover businesses</h2><p>Search public business listings by industry and location.</p></div><span class="discover-tag">BETA</span></div>
+          <form id="discoverForm" class="discover-form">
+            <label>What kind of business?<input id="discoverType" required minlength="2" maxlength="100" placeholder="e.g. Fashion boutiques"></label>
+            <label>Where should we look?<input id="discoverLocation" required maxlength="120" value="Nigeria" placeholder="e.g. Lagos, Nigeria or London, UK"></label>
+            <label>Results<select id="discoverLimit"><option value="5">5 businesses</option><option value="10" selected>10 businesses</option><option value="20">20 businesses</option></select></label>
+            <button class="primary-button" id="discoverButton" type="submit">⌕ Find businesses</button>
+          </form>
+          <p class="discover-note">Search results are temporary until reviewed. Searches require a configured Google Places API key and may incur provider charges.</p>
+          <div id="discoverMessage" class="discover-message" aria-live="polite"></div>
+          <div id="discoverResults" class="discover-results"></div>
+        </section>
+
         <section class="leads-section" id="leads">
           <div class="section-heading">
             <div><h2>Your leads</h2><p>Businesses you have researched and saved.</p></div>
